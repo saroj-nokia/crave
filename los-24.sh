@@ -4,15 +4,17 @@
 echo "Performing cleanup..."
 rm -rf .repo/local_manifests/
 rm -rf hardware/qcom-caf/common
+rm -rf vendor/lineage
 rm -rf device/lineage/sepolicy
+rm -rf packages/apps/Launcher3
+rm -rf packages/apps/AudioFX
 rm -rf device/xiaomi/miuicamera-sapphire
 rm -rf vendor/xiaomi/miuicamera-sapphire
-rm -rf vendor/lineage
 echo "Cleanup completed."
 echo ""
 
 # Initialize the ROM source repository
-repo init -u https://github.com/Evolution-X/manifest -b cnb --git-lfs
+repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs
 if [ $? -ne 0 ]; then
     echo "Repo initialization failed. Exiting."
     exit 1
@@ -79,18 +81,44 @@ echo ""
 
 # Automatic cleanup
 echo "Performing cleanup..."
+rm -rf vendor/lineage
 rm -rf device/lineage/sepolicy
+rm -rf packages/apps/Launcher3
+rm -rf packages/apps/AudioFX
 rm -rf device/xiaomi/miuicamera-sapphire
 rm -rf vendor/xiaomi/miuicamera-sapphire
-rm -rf vendor/lineage
 echo "Cleanup completed."
 echo ""
 
+# Clone modified lineage vendor
+echo "Clone modified lineage vendor repo"
+git clone https://github.com/sapphire-sm6225/android_vendor_lineage.git -b lineage-24.0 vendor/lineage
+echo "============================"
+echo "modified lineage vendor repo clone success"
+echo "============================"
+echo ""
+
 # Clone modified lineage sepolicy
-echo "Clone modified evolution sepolicy repo"
-git clone https://github.com/sapphire-sm6225/device_evolution_sepolicy -b cnb device/lineage/sepolicy
+echo "Clone modified lineage sepolicy repo"
+git clone https://github.com/sapphire-sm6225/android_device_lineage_sepolicy -b lineage-24.0 device/lineage/sepolicy
 echo "============================"
 echo "modified lineage sepolicy repo clone success"
+echo "============================"
+echo ""
+
+# Clone modified lineage Launcher3 repo
+echo "Clone modified lineage Launcher3 repo"
+git clone --depth 1 https://github.com/sapphire-sm6225/android_packages_apps_Launcher3 -b lineage-24.0 packages/apps/Launcher3
+echo "============================"
+echo "modified lineage Launcher3 repo clone success"
+echo "============================"
+echo ""
+
+# Clone modified lineage AudioFX repo
+echo "Clone modified lineage AudioFX repo"
+git clone --depth 1 https://github.com/sapphire-sm6225/android_packages_apps_AudioFX -b lineage-24.0 packages/apps/AudioFX
+echo "============================"
+echo "modified lineage AudioFX repo clone success"
 echo "============================"
 echo ""
 
@@ -108,23 +136,6 @@ git clone --depth 1 https://github.com/sapphire-sm6225/vendor_xiaomi_miuicamera-
 echo "============================"
 echo "modified miuicamera repo clone success"
 echo "============================"
-echo ""
-
-# Clone modified evolution vendor
-echo "Clone modified evolution vendor repo"
-git clone --depth 1 https://github.com/sapphire-sm6225/vendor_evolution.git -b cnb vendor/lineage
-echo "============================"
-echo "modified evolution vendor repo clone success"
-echo "============================"
-echo ""
-
-# Gapps fux
-echo "Gapps fix"
-cd vendor/gms
-git lfs install
-git lfs pull
-cd ../..
-echo "Gapps fix applied."
 echo ""
 
 # Build environment setup
@@ -147,7 +158,7 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-m evolution
+mka bacon
 if [ $? -ne 0 ]; then
     echo "Build failed. Exiting."
     exit 1
@@ -159,7 +170,7 @@ echo "============================"
 
 # Upload ROM zip file to PixelDrain
 ROM_DIR="out/target/product/sapphire/"
-ROM_NAME=$(ls $ROM_DIR | grep "EvolutionX-17.0-.*-sapphire-.*-Unofficial.zip$" | tail -n 1)
+ROM_NAME=$(ls $ROM_DIR | grep "ineage-24.0-.*-UNOFFICIAL-sapphire.zip$" | tail -n 1)
 
 if [ -n "$ROM_NAME" ]; then
     ROM_PATH="$ROM_DIR$ROM_NAME"
