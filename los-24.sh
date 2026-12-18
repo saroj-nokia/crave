@@ -143,6 +143,7 @@ source build/envsetup.sh
 export BUILD_USERNAME=sarojtaj77
 export BUILD_HOSTNAME=T800-machine
 export SKIP_ABI_CHECKS=true
+mkdir -p out/target/product/sapphire/obj/KERNEL_OBJ/usr
 
 # Build the ROM
 breakfast sapphire user
